@@ -1,0 +1,11 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}Payment Successful{% endblock %}
+{% block content %}
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="text-success">Payment Successful</h2>
+        <p>Your Payment ID: {{ payment_id }}</p>
+        <a href="/" class="btn btn-primary mt-3">Go to Home</a>
+    </div>
+</section>
+{% endblock %}

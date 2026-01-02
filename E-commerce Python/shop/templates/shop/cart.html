@@ -1,0 +1,71 @@
+{% extends 'shop/layouts/main.html' %}
+
+{% block title %}
+    WishCart | Cart
+{% endblock title %}
+
+{% block content %}
+<section class="bg-light py-4 my-5" style="min-height:600px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h4 class="mb-3">Cart Items</h4>
+                <hr style="border-color:#b8bfc2;">
+            </div>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Unit</th>
+                        <th>Quantity</th>
+                        <th>Amount</th>
+                        <th>Remove</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart %}
+                    <tr>
+                        <td><img src="{{ item.product.product_image.url }}" height="75px" alt="{{ item.product.name }}"></td>
+                        <td>{{ item.product.name }}</td>
+                        <td>₹{{ item.product.selling_price|stringformat:'d' }}</td>
+                        <td>{{ item.product_qty }}</td>
+                        <td class="amt">₹{{ item.total_cost|stringformat:'d' }}</td>
+                        <td>
+                            <a href="{% url 'remove_cart' item.id %}" onclick="return confirm('Are you sure to remove?')">
+                                <i class="fa fa-trash"></i> Remove
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="4" class="text-end"><b>Total Amount</b></td>
+                        <td id="net"><b>₹ {{ total_price }}</b></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="text-end">
+                            <form method="POST" action="{% url 'checkout' %}">
+                                {% csrf_token %}
+                                <input type="hidden" id="finalAmount" name="amount" value="{{ total_price|floatformat:0 }}">
+                                <button type="submit" class="btn btn-success">Pay Now</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script>
+    const nodes = document.querySelectorAll('.amt');
+    const res = Array.from(nodes).reduce((acc, curr) => {
+        const text = curr.textContent.replace(/[^\d.]/g, '');
+        return acc + Number(text);
+    }, 0);
+    document.getElementById("net").innerHTML = "₹ " + res;
+    document.getElementById("finalAmount").value = res;
+</script>
+{% endblock content %}
